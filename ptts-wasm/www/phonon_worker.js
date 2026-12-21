@@ -1,12 +1,13 @@
 import {
   PhononTTS,
   clearCache,
-} from 'https://cdn.jsdelivr.net/npm/phonon-tts@0.6.0/index.js';
+} from 'https://cdn.jsdelivr.net/npm/phonon-tts@0.10.0/index.js';
 
 let tts = null;
 let loadedKey = null;
 let loadedLabel = 'Phonon 31m';
 let registeredVoices = new Set();
+let conditionVoice = false;
 
 function post(type, extra = {}, transfer = []) {
   self.postMessage({ type, ...extra }, transfer);
@@ -25,22 +26,28 @@ function progress({ file, loaded = 0, total = 0, cached = false }) {
 
 async function load(data) {
   const quant = data.quant || 'q8';
-  const key = `${data.model || 'default'}|${data.language || 'en'}|${quant}`;
+  const key = `${data.model || 'default'}|${data.language || 'en'}|${quant}|${data.voiceCondition || ''}`;
   if (tts && loadedKey === key) return;
 
   tts?.dispose();
   tts = null;
   loadedKey = null;
   registeredVoices = new Set();
+  conditionVoice = Boolean(data.voiceCondition);
 
-  tts = await PhononTTS.load({
+  const options = {
     lang: data.language || 'en',
     quant,
     model: data.model,
-    voices: ['default'],
     workerUrl: new URL('./phonon_runtime_worker.js', self.location.href),
     onProgress: progress,
-  });
+  };
+  if (conditionVoice) {
+    options.conditions = { voice_name: data.voiceCondition };
+  } else {
+    options.voices = ['default'];
+  }
+  tts = await PhononTTS.load(options);
   loadedKey = key;
   loadedLabel = data.engineLabel || 'Phonon';
   registeredVoices = new Set(tts.voices);
@@ -48,6 +55,7 @@ async function load(data) {
 }
 
 async function ensureVoice(name = 'default', url) {
+  if (conditionVoice) return;
   if (registeredVoices.has(name)) return;
   if (!url) throw new Error(`Phonon voice ${name} has no catalog URL.`);
   post('status', { message: `Loading Phonon voice ${name}...` });
@@ -60,10 +68,9 @@ async function generate(data) {
   await ensureVoice(data.voiceName, data.voiceUrl);
 
   post('gen_start');
-  const speech = tts.stream(data.text, {
-    voice: data.voiceName || 'default',
-    temperature: data.temperature,
-  });
+  const options = { temperature: data.temperature };
+  if (!conditionVoice) options.voice = data.voiceName || 'default';
+  const speech = tts.stream(data.text, options);
 
   for await (const pcm of speech) {
     post('chunk', { data: pcm.buffer }, [pcm.buffer]);
@@ -97,6 +104,7 @@ self.addEventListener('message', async ({ data }) => {
       tts = null;
       loadedKey = null;
       registeredVoices = new Set();
+      conditionVoice = false;
       await clearCache();
       post('cache_cleared', { message: 'Phonon browser cache cleared.' });
     }

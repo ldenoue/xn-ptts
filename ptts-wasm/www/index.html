@@ -50,6 +50,9 @@
     <select id="engine">
       <option value="xn">xn GGUF q8/f32</option>
       <option value="phonon" selected>Phonon 31m q8/f32</option>
+      <option value="phonon45">Phonon 4.5m q8 (9 voices)</option>
+      <option value="phonon68">Phonon 6.8m q8</option>
+      <option value="phonon133">Phonon 13.3m q8</option>
       <option value="phonon40">Phonon 40m q8</option>
       <option value="phonon40multi">Phonon 40m multilingual q8</option>
       <option value="pivo">PiVo 1.4M ORT</option>
@@ -187,6 +190,18 @@ const PHONON_VOICES = {
   ],
 };
 
+const PHONON_45_VOICES = [
+  { value: 'Tilly', label: 'Tilly (female)', condition: '4rdlkbxRv4m3UQTW.ba7a5a45@300' },
+  { value: 'Reuben', label: 'Reuben (male)', condition: 'CF0NgaMwHMMrHZn0.ba7a5a45@300' },
+  { value: 'Sterling', label: 'Sterling (male)', condition: '6MFfc37kq0sBjBjy.ba7a5a45@300' },
+  { value: 'Russell', label: 'Russell (male)', condition: '_6Aslh2DxfmnRLmP.ba7a5a45@300' },
+  { value: 'Toby', label: 'Toby (male)', condition: 'dME3IWyZBvmh1n1q.ba7a5a45@300' },
+  { value: 'Harper', label: 'Harper (female)', condition: '4SZHfMpw-p46Ywgs.ba7a5a45@300' },
+  { value: 'Marlowe', label: 'Marlowe (female)', condition: 'Bla6SbVMczYnOhfK.ba7a5a45@300' },
+  { value: 'Brooklyn', label: 'Brooklyn (female)', condition: 'D6COLz20Hw7uh3UK.ba7a5a45@300' },
+  { value: 'Freya', label: 'Freya (female)', condition: 'GgfEkEJtxZR7gnpy.ba7a5a45@300' },
+];
+
 const ENGINE_INFO = {
   xn: {
     worker: 'worker.js?v=simd128-no-relaxed-simd',
@@ -202,7 +217,7 @@ const ENGINE_INFO = {
   },
   phonon: {
     label: 'Phonon 31m',
-    worker: 'phonon_worker.js?v=phonon-tts-0.6.0',
+    worker: 'phonon_worker.js?v=phonon-tts-0.10.0',
     type: 'module',
     modelSizeMb: { f32: 103, q8: 65 },
     voiceSizeMb: 0,
@@ -219,9 +234,57 @@ const ENGINE_INFO = {
     voicesByLanguage: PHONON_VOICES,
     voices: ['default'],
   },
+  phonon45: {
+    label: 'Phonon 4.5m',
+    worker: 'phonon_worker.js?v=phonon-tts-0.10.0',
+    type: 'module',
+    model: 'hf://ldenoue/phonon-4.5m-en-9voices@d6b101335fcaf244452947946452f9b284734776',
+    modelSizeMb: { q8: 11.5 },
+    voiceSizeMb: 0,
+    defaultQuant: 'q8',
+    languages: [
+      { value: 'en', label: 'English', sample: 'phonon45' },
+    ],
+    defaultLanguage: 'en',
+    defaultVoice: 'Tilly',
+    voices: PHONON_45_VOICES,
+    conditionVoices: true,
+  },
+  phonon68: {
+    label: 'Phonon 6.8m',
+    worker: 'phonon_worker.js?v=phonon-tts-0.10.0',
+    type: 'module',
+    model: 'hf://ldenoue/phonon-6.8m-en@3e4d5c4dc3ed7ac38180591434bb34e11b05b70a',
+    modelSizeMb: { q8: 14.6 },
+    voiceSizeMb: 0,
+    defaultQuant: 'q8',
+    languages: [
+      { value: 'en', label: 'English', sample: 'phonon68' },
+    ],
+    defaultLanguage: 'en',
+    defaultVoices: { en: 'default' },
+    voicesByLanguage: PHONON_VOICES,
+    voices: ['default'],
+  },
+  phonon133: {
+    label: 'Phonon 13.3m',
+    worker: 'phonon_worker.js?v=phonon-tts-0.10.0',
+    type: 'module',
+    model: 'hf://ldenoue/phonon-13.3m-en@a8dae3048a2416ef54df26de8d3386e2d4a61b58',
+    modelSizeMb: { q8: 22.1 },
+    voiceSizeMb: 0,
+    defaultQuant: 'q8',
+    languages: [
+      { value: 'en', label: 'English', sample: 'phonon133' },
+    ],
+    defaultLanguage: 'en',
+    defaultVoices: { en: 'default' },
+    voicesByLanguage: PHONON_VOICES,
+    voices: ['default'],
+  },
   phonon40: {
     label: 'Phonon 40m',
-    worker: 'phonon_worker.js?v=phonon-tts-0.6.0',
+    worker: 'phonon_worker.js?v=phonon-tts-0.10.0',
     type: 'module',
     models: {
       en: 'hf://ldenoue/phonon-40m-en@d6bddbc82c1674cc3fdf81f164fd239687f0e54d',
@@ -249,7 +312,7 @@ const ENGINE_INFO = {
   },
   phonon40multi: {
     label: 'Phonon 40m multilingual',
-    worker: 'phonon_worker.js?v=phonon-tts-0.6.0',
+    worker: 'phonon_worker.js?v=phonon-tts-0.10.0',
     type: 'module',
     model: 'hf://ldenoue/phonon-40m-multilingual@d7d7564f9f4ce51d71e80b712d5e7d6e6c8fc047',
     modelSizeMb: { q8: 75 },
@@ -398,6 +461,9 @@ const ENGINE_INFO = {
 const SAMPLE_TEXT = {
   en: 'This is a test for the pocket text to speech system, showing great audio with only 100 million parameters.',
   phonon: 'Hello from Phonon, running entirely in your browser.',
+  phonon45: 'Hello from Phonon 4.5m, using one of nine voices built into its tiny model.',
+  phonon68: 'Hello from Phonon 6.8m, streaming speech locally in your browser.',
+  phonon133: 'Hello from Phonon 13.3m, streaming high-quality speech locally in your browser.',
   phonon40: 'Hello from Phonon 40m, streaming speech locally in your browser.',
   pivo: 'Hello from Pi Vo, a tiny 1.4 million parameter voice running in your browser.',
   tinyvoca: 'Hello! This is tiny voca, a small text to speech model running entirely in your browser.',
@@ -495,6 +561,7 @@ function updateVoiceOptions() {
       ? VOICE_LABELS[voice] || (/^[FM]\d$/.test(voice) ? voice : titleCase(voice))
       : entry.label;
     if (typeof entry !== 'string' && entry.url) option.dataset.voiceUrl = entry.url;
+    if (typeof entry !== 'string' && entry.condition) option.dataset.voiceCondition = entry.condition;
     if (voice === defaultVoice) option.selected = true;
     return option;
   }));
@@ -514,6 +581,9 @@ languageSelect.addEventListener('change', () => {
   if (engineSelect.value === 'idle' || engineSelect.value.startsWith('phonon')) resetWorkerForEngine();
 });
 quantSelect.addEventListener('change', updateLoadBtnLabel);
+voiceSelect.addEventListener('change', () => {
+  if (ENGINE_INFO[engineSelect.value]?.conditionVoices) resetWorkerForEngine();
+});
 updateLoadBtnLabel();
 
 function log(msg) {
@@ -935,6 +1005,7 @@ function loadWeights() {
       type: 'load',
       voiceName: voiceSelect.value,
       voiceUrl: voiceSelect.options[voiceSelect.selectedIndex]?.dataset.voiceUrl,
+      voiceCondition: voiceSelect.options[voiceSelect.selectedIndex]?.dataset.voiceCondition,
       quant: quantSelect.value,
       language: engine?.languages ? languageSelect.value : undefined,
       model: engine?.models?.[languageSelect.value] || engine?.model,
@@ -1013,6 +1084,7 @@ function generate() {
       text,
       voiceName: voiceSelect.value,
       voiceUrl: voiceSelect.options[voiceSelect.selectedIndex]?.dataset.voiceUrl,
+      voiceCondition: voiceSelect.options[voiceSelect.selectedIndex]?.dataset.voiceCondition,
       temperature: parseFloat(tempSlider.value),
       speed: Number(speedSlider.value),
     });

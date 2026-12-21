@@ -8,7 +8,7 @@ load the weights, and generate speech entirely in your browser.
 `xn-ptts` is a Rust implementation of
 [Kyutai Pocket TTS](https://github.com/kyutai-labs/pocket-tts) built on
 [`xn`](https://github.com/LaurentMazare/xn). The web demo also makes it easy to
-compare Pocket TTS backends with Phonon 31m/40m, PiVo 1.4M, tiny-voca 4.5M,
+compare Pocket TTS backends with Phonon models from 4.5m to 40m, PiVo 1.4M, tiny-voca 4.5M,
 Underdog Woof, Kale TTS nano 7.5M, Supertonic 3, and Kokoro 82M.
 
 ## Why try the demo?
@@ -26,6 +26,9 @@ Underdog Woof, Kale TTS nano 7.5M, Supertonic 3, and Kokoro 82M.
 | --- | --- | ---: | --- |
 | **xn GGUF q8/f32** | English | 192 MB (q8) or 286 MB (f32), including voices | This repository's native `xn` Pocket TTS implementation |
 | **Phonon 31m q8/f32** | English | ~65 MB (q8) or ~103 MB (f32) | Streaming [`phonon-tts`](https://github.com/gradium-ai/xn-ptts/blob/main/ptts-wasm/js/README.md#streaming) browser package |
+| **Phonon 4.5m q8** | English | ~11.5 MB | Nine voices embedded in the checkpoint; CC BY-NC 4.0 |
+| **Phonon 6.8m q8** | English | ~14.6 MB | Default and catalog voices; CC BY-NC 4.0 |
+| **Phonon 13.3m q8** | English | ~22.1 MB | Default and catalog voices; CC BY-NC 4.0 |
 | **Phonon 40m q8** | English, French, German, Spanish, Portuguese | ~75 MB per language | Separate streaming checkpoint per language; CC BY-NC 4.0 |
 | **Phonon 40m multilingual q8** | English, French, German, Spanish, Portuguese | ~75 MB | One multilingual Phonon checkpoint; CC BY-NC 4.0 |
 | **[PiVo 1.4M ORT](https://github.com/ldenoue/PiVo-1.4M-web)** | English | ~9.4 MB | Two voices and adjustable speed; complete 16 kHz WAV output |
@@ -42,11 +45,12 @@ language has its own model; switching languages may therefore trigger another
 download. Assets are retained in the browser Cache API until **Clear Cache** is
 used.
 
-The Phonon engines include each checkpoint's default voice plus a curated set
-of language-compatible voices from the public
+Except for Phonon 4.5m, the Phonon engines include each checkpoint's default
+voice plus a curated set of language-compatible voices from the public
 [`gradium/phonon-voices`](https://huggingface.co/gradium/phonon-voices)
 catalog. Catalog voices are downloaded on demand and work with every Phonon
-checkpoint.
+checkpoint that accepts external voices. Phonon 4.5m instead provides nine
+voices embedded directly in its weights.
 
 PiVo uses the browser implementation from
 [`ldenoue/PiVo-1.4M-web`](https://github.com/ldenoue/PiVo-1.4M-web). Its model
@@ -73,9 +77,10 @@ INT8 ONNX graph. The model, pronunciation front end, and selected synthetic
 voice are fetched from the official Kale Space and retained in the browser's
 Cache API. The 45.7M-parameter tiny model and nano FP32 graph are not loaded.
 
-The gated 40m checkpoints are served to the browser from attributed, q8-only
-public mirrors under [`ldenoue`](https://huggingface.co/ldenoue). Their pinned
-commits preserve the original Gradium model cards and CC BY-NC 4.0 license.
+The gated 4.5m, 6.8m, 13.3m, and 40m checkpoints are served to the browser
+from attributed, q8-only public mirrors under
+[`ldenoue`](https://huggingface.co/ldenoue). Their pinned commits preserve the
+original Gradium model cards and CC BY-NC 4.0 license.
 
 ## Run the web demo locally
 
